@@ -3,7 +3,7 @@ import torch
 import pytest 
 import numpy as np
 
-from gpt_model import Transformer
+from src.gpt_model import Transformer
 from tests.helpers import get_test_modules_from_model, set_seed, TEST_CONFIG
 
 # Fixtures
