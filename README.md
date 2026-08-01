@@ -1,36 +1,32 @@
 # transformer-from-scratch
 
 
-## Install
+#### 🌱 Installing dependencies
 
-First, create a new conda environment with Python 3.10:
+- Create Python environment
+    ```bash
+    uv venv
+    ```
+- Activate environment
+    ```bash
+    source .venv/bin/activate
+    ```
+- Install Python libraries
+    ```bash
+    uv pip install -r pyproject.toml --group dev
+    uv pip install -r pyproject.toml --extra test
+    ```
 
-```bash
-conda create -n transformer-from-scratch python=3.10
-```
-Activate the environment:
+### 🌱 Running tests
 
-```bash
-conda activate transformer-from-scratch
-```
+- To run tests:
 
-Install all required packages using pip:
+    ```bash 
+    uv run pytest tests/unit_tests.py
+    ```
 
-```bash
-pip install -r requirements.txt
-```
+- If you want to run a specific test, e.g. `test_forward`:
 
-## Running Tests
-
-To run tests (note you need to be in the `tests/` directory):
-
-```bash 
-cd tests
-pytest
-```
-
-If you want to run a specific test, e.g. `test_forward`:
-
-```bash
-pytest test_student.py::test_forward
-```
+    ```bash
+    uv run pytest tests/unit_tests.py::test_mlp
+    ```

@@ -1,10 +1,10 @@
+from typing import Dict
+
 import torch
 from torch import Tensor
-from typing import Dict
 
 
 def switch_backbone_key(key: str, value: Tensor) -> Dict[str, Tensor]:
-
     """
     Their keys 
     
@@ -41,7 +41,6 @@ def switch_backbone_key(key: str, value: Tensor) -> Dict[str, Tensor]:
     'backbone.0.post_layer_norm.weight',
     'backbone.0.post_layer_norm.bias',
     """
-
     suffix_key_switcher = {
         "ln_1.weight": "pre_layer_norm.weight",
         "ln_1.bias": "pre_layer_norm.bias",
@@ -55,23 +54,15 @@ def switch_backbone_key(key: str, value: Tensor) -> Dict[str, Tensor]:
         "attn.c_proj.bias": "attention.W_o.bias",
     }
 
-
     # backbone key in looks like transformer.h.0.attn.c_proj.weigh
-
-
     layer_num: str = key.split(".")[2]
     suffix: str = ".".join(key.split(".")[3:])
-
     if "c_attn.weight" in key:
         # We need to split the value up into three parts
         # Weight has shape n_dim, 
-
         # Remember that this was transposed
         _, embedding_dim = value.shape
-
-
         W_q, W_k, W_v = value.split(embedding_dim, dim=0)
-
         return {
             f"backbone.{layer_num}.attention.W_q.weight": W_q,
             f"backbone.{layer_num}.attention.W_k.weight": W_k,
@@ -81,21 +72,16 @@ def switch_backbone_key(key: str, value: Tensor) -> Dict[str, Tensor]:
         embedding_dim_times_3, = value.shape
         assert embedding_dim_times_3 % 3 == 0
         embedding_dim = embedding_dim_times_3 // 3
-
         b_q, b_k, b_v = value.split(embedding_dim, dim=0)
-
         return {
             f"backbone.{layer_num}.attention.W_q.bias": b_q,
             f"backbone.{layer_num}.attention.W_k.bias": b_k,
             f"backbone.{layer_num}.attention.W_v.bias": b_v,
         }
     else:
-
         return {
             f"backbone.{layer_num}.{suffix_key_switcher[suffix]}": value
         }
-
-    
 
 
 @torch.no_grad()
@@ -103,9 +89,6 @@ def state_dict_converter(state_dict: Dict[str, Tensor]) -> Dict[str, Tensor]:
     """
     Convert the state dict from the HuggingFace GPT-2 model to the state dict of our Transformer model.
     """
-
-
-
     key_switcher = {
         'transformer.wte.weight': 'embeddings.weight', 
         'transformer.wpe.weight': 'position_embeddings.weight',
@@ -113,29 +96,21 @@ def state_dict_converter(state_dict: Dict[str, Tensor]) -> Dict[str, Tensor]:
         'transformer.ln_f.bias': 'final_layer_norm.bias',
         'lm_head.weight': 'lm_head.weight'
     }
-
     new_state_dict = {}
-
     transposed = ['attn.c_attn.weight', 'attn.c_proj.weight', 'mlp.c_fc.weight', 'mlp.c_proj.weight']
     for key, value in state_dict.items():
-
         # basically the openai checkpoints use a "Conv1D" module, but we only want to use a vanilla nn.Linear.
         # this means that we have to transpose these weights when we import them
         if any(key.endswith(w) for w in transposed):
             # special treatment for the Conv1D weights we need to transpose
             #assert sd_hf[k].shape[::-1] == sd[k].shape
             value = value.t()
-
         if ".h." in key:
             # This is in the backbone
             new_state_dict = new_state_dict | switch_backbone_key(key, value.clone().detach())
-
         else:
             new_state_dict[key_switcher[key]] = value.clone().detach()
-
     return new_state_dict
-
-
 
 
 """
