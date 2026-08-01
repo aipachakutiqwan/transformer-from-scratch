@@ -23,7 +23,7 @@ To run tests (note you need to be in the `tests/` directory):
 
 ```bash 
 cd tests
-pytest
+uv run pytest unit_tests.py::test_mlp
 ```
 
 If you want to run a specific test, e.g. `test_forward`:
