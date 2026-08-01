@@ -19,14 +19,14 @@
 
 ### 🌱 Running tests
 
-To run tests:
+- To run tests:
 
-```bash 
-uv run pytest tests/unit_tests.py
-```
+    ```bash 
+    uv run pytest tests/unit_tests.py
+    ```
 
-If you want to run a specific test, e.g. `test_forward`:
+- If you want to run a specific test, e.g. `test_forward`:
 
-```bash
-uv run pytest tests/unit_tests.py::test_mlp
-```
+    ```bash
+    uv run pytest tests/unit_tests.py::test_mlp
+    ```
