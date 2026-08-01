@@ -9,7 +9,6 @@ import torch
 from torch import nn, Tensor
 from torch.nn import functional as F
 from jaxtyping import Float, Int
-from torch.nn.functional import softmax
 from dataclasses import dataclass
 from einops import rearrange
 from transformers import GPT2LMHeadModel
@@ -53,8 +52,21 @@ class CausalAttention(nn.Module):
         self, x: Float[Tensor, "batch seq_len d_model"]
     ) -> Float[Tensor, "batch seq_len d_model"]:
 
-        # TODO, complete 
-        return torch.empty(1)
+        seq_len = x.shape[1]
+        K = self.W_k(x)  
+        Q = self.W_q(x)  
+        V = self.W_v(x)
+        K = rearrange(K, 'batch seq_len (n_heads d_attention) -> batch n_heads seq_len d_attention', n_heads=self.n_heads)
+        Q = rearrange(Q, 'batch seq_len (n_heads d_attention) -> batch n_heads seq_len d_attention', n_heads=self.n_heads)
+        V = rearrange(V, 'batch seq_len (n_heads d_attention) -> batch n_heads seq_len d_attention', n_heads=self.n_heads)
+        scores = torch.matmul(Q, K.transpose(3, 2)) / math.sqrt(self.d_attention)
+        masking = self.causal_mask[:, :, :seq_len, :seq_len]
+        scores = scores.masked_fill(masking == 0, float('-inf'))        
+        attn_weights = F.softmax(scores, dim=-1)
+        H = torch.matmul(attn_weights, V)
+        H = rearrange(H, 'batch n_heads seq_len d_attention -> batch seq_len (n_heads d_attention)')
+        Z = self.W_o(H)
+        return Z
 
 
 
