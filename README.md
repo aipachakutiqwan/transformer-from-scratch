@@ -19,7 +19,7 @@
 
 ### 🌱 Running tests
 
-To run tests (note you need to be in the `tests/` directory):
+To run tests:
 
 ```bash 
 uv run pytest tests/unit_tests.py

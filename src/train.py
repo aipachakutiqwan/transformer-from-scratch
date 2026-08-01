@@ -12,7 +12,7 @@ from jaxtyping import Int
 from torch import Tensor
 import matplotlib.pyplot as plt
 
-from gpt_model import Transformer, ModelConfig
+from src.gpt_model import Transformer, ModelConfig
 
 
 if torch.cuda.is_available():
@@ -108,7 +108,7 @@ def train(
         if max_steps is not None and num_steps_completed >= max_steps:
             break
         if num_steps_completed % 10 == 0 and num_steps_completed > 0:
-            plot_results(losses, grad_norms, save_path=f"./losses_and_grad_norms.png")
+            plot_results(losses, grad_norms, save_path=f"./losses_grad_norms.png")
         batch: Int[Tensor, "batch_size chunk_size"] = dataset[i:i+batch_size].to(device)
         optimizer.zero_grad()
         # Forward pass
@@ -123,7 +123,7 @@ def train(
         losses.append(loss.item())
         num_steps_completed += 1
     # Done with training, plot results in single plot
-    plot_results(losses, grad_norms, save_path="./losses_and_grad_norms.png")
+    plot_results(losses, grad_norms, save_path="./losses_grad_norms.png")
 
 
 if __name__ == "__main__":

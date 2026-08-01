@@ -1,11 +1,10 @@
-#sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import random
 from typing import Tuple
 
-import numpy as np
 import torch
+import numpy as np
 
-from gpt_model import ModelConfig, Transformer, MLP, CausalAttention, DecoderBlock
+from src.gpt_model import ModelConfig, Transformer, MLP, CausalAttention, DecoderBlock
 
 
 TEST_CONFIG = ModelConfig(

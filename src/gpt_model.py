@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from einops import rearrange
 from transformers import GPT2LMHeadModel
 
-from utils import state_dict_converter
+from src.utils import state_dict_converter
 
 
 @dataclass
@@ -77,9 +77,9 @@ class MLP(nn.Module):
     def forward(
         self, x: Float[Tensor, "batch seq_len d_model"]
     ) -> Float[Tensor, "batch seq_len d_model"]:
-        x = self.gelu(self.fc1(x))
-        x = self.fc2(x)
-        return x
+    
+        # TODO, complete 
+        return torch.empty(1)
         
 
 class DecoderBlock(nn.Module):
@@ -154,7 +154,6 @@ class Transformer(nn.Module):
 
         # TODO, complete
         return torch.empty(1)
-
 
     @classmethod
     def from_pretrained(cls):

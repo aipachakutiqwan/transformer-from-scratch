@@ -1,13 +1,10 @@
-import sys
-import os
-#sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import torch
 import pytest 
 import numpy as np
 
 from gpt_model import Transformer
-from helpers import get_test_modules_from_model, set_seed, TEST_CONFIG
+from tests.helpers import get_test_modules_from_model, set_seed, TEST_CONFIG
 
 # Fixtures
 @pytest.fixture(scope="session")
@@ -49,56 +46,41 @@ def decoder_block(test_modules):
 def test_mlp(mlp):
     mlp_input = torch.from_numpy(np.load('tests/snapshots/mlp_input.npy'))
     expected_output = np.load('tests/snapshots/mlp_output.npy')
-    
     output = mlp(mlp_input).detach().cpu().numpy()
-    
     np.testing.assert_allclose(output, expected_output, atol=1e-5)
-
 
 def test_attention(attention):
     attention_input = torch.from_numpy(np.load('tests/snapshots/attention_input.npy'))
     expected_output = np.load('tests/snapshots/attention_output.npy')
-    
     output = attention(attention_input).detach().cpu().numpy()
-    
     np.testing.assert_allclose(output, expected_output, atol=1e-5)
-
 
 def test_decoder_block(decoder_block):
     decoder_input = torch.from_numpy(np.load('tests/snapshots/decoder_block_input.npy'))
     expected_output = np.load('tests/snapshots/decoder_block_output.npy')
-    
     output = decoder_block(decoder_input).detach().cpu().numpy()
-    
     np.testing.assert_allclose(output, expected_output, atol=1e-5)
-
 
 def test_forward(test_model):
     forward_input = torch.from_numpy(np.load('tests/snapshots/forward_input.npy'))
-    expected_output = np.load('tests/snapshots/forward_output.npy')
-    
+    expected_output = np.load('tests/snapshots/forward_output.npy')    
     output = test_model(forward_input).detach().cpu().numpy()
-    
     np.testing.assert_allclose(output, expected_output, atol=1e-5)
-
 
 def test_generate(test_model):
     generate_input = torch.from_numpy(np.load('tests/snapshots/generate_input.npy'))
     expected_output = np.load('tests/snapshots/generate_output.npy')
-    
     output = test_model.generate(
         x=generate_input,
         num_new_tokens=2,
     ).detach().cpu().numpy()
-    
     np.testing.assert_array_equal(output, expected_output)
 
 def test_loss_on_batch(test_model):
     loss_on_batch_input = torch.from_numpy(np.load('tests/snapshots/loss_on_batch_input.npy'))
     expected_output = np.load('tests/snapshots/loss_on_batch_output.npy')
-    
     output = test_model.get_loss_on_batch(
         input_ids=loss_on_batch_input
     ).detach().cpu().numpy()
-    
     np.testing.assert_allclose(output, expected_output, atol=1e-5)
+    
