@@ -22,12 +22,11 @@
 To run tests (note you need to be in the `tests/` directory):
 
 ```bash 
-cd tests
-uv run pytest unit_tests.py::test_mlp
+uv run pytest tests/unit_tests.py
 ```
 
 If you want to run a specific test, e.g. `test_forward`:
 
 ```bash
-pytest test_student.py::test_forward
+uv run pytest tests/unit_tests.py::test_mlp
 ```
