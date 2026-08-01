@@ -33,6 +33,7 @@ class CausalAttention(nn.Module):
         # Using attention dim from attention is all you need
         assert config.d_model % config.n_heads == 0
         self.d_attention = int(config.d_model / config.n_heads)
+        self.n_heads = config.n_heads
         #self.c_attn = nn.Linear(config.d_model, 3 * config.d_model)
         self.W_k = nn.Linear(config.d_model, self.d_attention * config.n_heads)
         self.W_q = nn.Linear(config.d_model, self.d_attention * config.n_heads)
@@ -46,6 +47,7 @@ class CausalAttention(nn.Module):
             ),
             persistent=False
         )
+
 
     def forward(
         self, x: Float[Tensor, "batch seq_len d_model"]
